@@ -1,0 +1,896 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0f1f3d" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" id="appleAppTitle" content="متجر سَطر" />
+  <link id="appleTouchIcon" rel="apple-touch-icon" href="" />
+  <link id="faviconLink" rel="icon" type="image/svg+xml" href="" />
+  <link id="dynamicManifest" rel="manifest" href="" />
+
+  <title>متجر سَطر | متجر الخدمات البرمجية ومشاريع التخرج</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --bg: #f4f7fb;
+      --surface: #ffffff;
+      --surface-soft: #eef3fb;
+      --navy: #0f1f3d;
+      --blue: #1d63ed;
+      --blue-dark: #1347b2;
+      --text: #162033;
+      --muted: #5b6880;
+      --border: #dce4f0;
+      --success: #0f766e;
+      --danger: #dc2626;
+      --radius: 18px;
+      --shadow: 0 10px 28px rgba(15, 31, 61, 0.07);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: "Cairo", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.7;
+      padding-bottom: 92px;
+    }
+
+    #splashLoader {
+      position: fixed;
+      inset: 0;
+      background: linear-gradient(135deg, var(--navy) 0%, #19366b 100%);
+      z-index: 9999;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      color: #ffffff;
+      transition: opacity 0.35s ease, visibility 0.35s ease;
+    }
+
+    #splashLoader.hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .splash-logo-wrap {
+      width: 96px;
+      height: 96px;
+      border-radius: 24px;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      animation: pulseBlink 1.35s ease-in-out infinite;
+      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.25);
+    }
+
+    .splash-logo-wrap img { width: 100%; height: 100%; object-fit: cover; }
+
+    .splash-brand-title {
+      font-size: 1.35rem;
+      font-weight: 800;
+      letter-spacing: 0.3px;
+      animation: pulseBlink 1.35s ease-in-out infinite;
+    }
+
+    .splash-sub { font-size: 0.88rem; color: #cbd5e1; }
+
+    @keyframes pulseBlink {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.28; transform: scale(0.95); }
+    }
+
+    .container { max-width: 1120px; margin: 0 auto; padding: 0 18px; }
+
+    .ads-banner-bar {
+      background: var(--navy);
+      color: #ffffff;
+      position: relative;
+      overflow: hidden;
+      border-bottom: 1px solid rgba(255,255,255,0.12);
+    }
+
+    .ads-stage { position: relative; max-height: 290px; min-height: 165px; display: flex; align-items: center; }
+    .ad-slide { display: none; width: 100%; position: relative; height: 240px; }
+    .ad-slide.active { display: block; }
+    .ad-slide img { width: 100%; height: 240px; object-fit: cover; display: block; opacity: 0.72; }
+
+    .ad-caption {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(90deg, rgba(15,31,61,0.88) 0%, rgba(15,31,61,0.45) 60%, rgba(15,31,61,0.2) 100%);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 20px 56px;
+    }
+
+    .ad-caption h3 { font-size: clamp(1.1rem, 2.5vw, 1.55rem); font-weight: 800; color: #ffffff; margin-bottom: 4px; }
+    .ad-caption p { font-size: 0.92rem; color: #e2e8f0; max-width: 640px; }
+
+    .ad-nav-btn {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 36px; height: 36px; border-radius: 50%; border: none;
+      background: rgba(255, 255, 255, 0.22); color: #ffffff;
+      font-size: 1.1rem; font-weight: 800; cursor: pointer; z-index: 5;
+      display: grid; place-items: center;
+    }
+    .ad-nav-btn:hover { background: rgba(255, 255, 255, 0.36); }
+    .ad-prev { right: 12px; }
+    .ad-next { left: 12px; }
+
+    .ad-dots {
+      position: absolute; bottom: 10px; left: 50%; transform: translateX(-50%);
+      display: flex; gap: 8px; z-index: 5;
+    }
+    .ad-dot { width: 10px; height: 10px; border-radius: 50%; border: none; background: rgba(255,255,255,0.45); cursor: pointer; }
+    .ad-dot.active { background: #ffffff; width: 24px; border-radius: 999px; }
+
+    header.store-header {
+      background: linear-gradient(135deg, var(--navy) 0%, #19366b 100%);
+      color: #ffffff;
+      padding: 24px 0 48px;
+      border-bottom-left-radius: 28px;
+      border-bottom-right-radius: 28px;
+    }
+
+    .topbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px; margin-bottom: 28px; }
+    .brand-box { display: flex; align-items: center; gap: 12px; }
+    .brand-badge {
+      width: 50px; height: 50px; border-radius: 12px;
+      background: rgba(255,255,255,0.14);
+      display: grid; place-items: center; font-weight: 800;
+      border: 1px solid rgba(255,255,255,0.22); overflow: hidden;
+    }
+    .brand-badge img { width: 100%; height: 100%; object-fit: cover; }
+    .brand-name { font-size: 1.25rem; font-weight: 800; }
+    .brand-sub { font-size: 0.85rem; color: #cbd5e1; }
+
+    .user-chip { background: rgba(255,255,255,0.14); padding: 7px 14px; border-radius: 999px; font-size: 0.88rem; font-weight: 700; }
+
+    .hero { text-align: center; max-width: 760px; margin: 0 auto; }
+    .promo-pill {
+      display: inline-block; background: rgba(14, 165, 233, 0.22); color: #7dd3fc;
+      border: 1px solid rgba(125, 211, 252, 0.35);
+      padding: 5px 16px; border-radius: 999px; font-weight: 700; font-size: 0.9rem; margin-bottom: 12px;
+    }
+    h1 { font-size: clamp(1.65rem, 3.5vw, 2.45rem); font-weight: 800; line-height: 1.35; margin-bottom: 10px; }
+    .hero p { color: #dbeafe; font-size: 1rem; margin-bottom: 18px; }
+
+    .price-banner {
+      display: inline-flex; flex-wrap: wrap; justify-content: center; gap: 8px;
+      background: #ffffff; color: var(--navy); padding: 10px 20px; border-radius: 14px;
+      font-weight: 800; box-shadow: var(--shadow);
+    }
+    .price-banner .highlight { color: var(--blue); }
+
+    .page-view { display: none; margin-top: 28px; }
+    .page-view.active { display: block; }
+
+    .section-header { margin-bottom: 18px; }
+    .section-header h2 { font-size: 1.4rem; font-weight: 800; color: var(--navy); }
+    .section-header p { color: var(--muted); font-size: 0.95rem; }
+
+    .packages-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 18px; margin-bottom: 32px; }
+    .card {
+      background: var(--surface); border: 2px solid var(--border); border-radius: var(--radius);
+      padding: 22px; box-shadow: var(--shadow); display: flex; flex-direction: column; justify-content: space-between;
+    }
+    .card.active { border-color: var(--blue); }
+    .tag { align-self: flex-start; background: var(--surface-soft); color: var(--blue); font-weight: 700; font-size: 0.8rem; padding: 3px 12px; border-radius: 999px; margin-bottom: 8px; }
+    .card h3 { font-size: 1.2rem; font-weight: 800; color: var(--navy); margin-bottom: 6px; }
+    .card-desc { color: var(--muted); font-size: 0.92rem; margin-bottom: 10px; }
+    .pkg-price { font-size: 1.1rem; font-weight: 800; color: var(--blue); margin-bottom: 8px; }
+    .duration { font-size: 0.88rem; font-weight: 700; color: var(--navy); background: var(--surface-soft); padding: 7px 12px; border-radius: 10px; margin-bottom: 12px; }
+    .features { list-style: none; margin-bottom: 16px; }
+    .features li { font-size: 0.92rem; margin-bottom: 6px; padding-right: 18px; position: relative; }
+    .features li::before { content: "✓"; position: absolute; right: 0; color: var(--blue); font-weight: 800; }
+
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 11px 16px; border-radius: 12px; border: none; font-family: inherit; font-size: 0.96rem; font-weight: 700; cursor: pointer; }
+    .btn-primary { background: var(--blue); color: #ffffff; width: 100%; }
+    .btn-primary:hover { background: var(--blue-dark); }
+    .btn-secondary { background: var(--surface-soft); color: var(--navy); }
+    .btn-danger { background: var(--danger); color: #ffffff; }
+
+    .panel { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 22px; box-shadow: var(--shadow); margin-bottom: 20px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
+    .field { margin-bottom: 14px; }
+    label { display: block; font-weight: 700; font-size: 0.92rem; margin-bottom: 5px; color: var(--navy); }
+    input, select, textarea { width: 100%; padding: 10px 13px; border: 1px solid #cbd5e1; border-radius: 12px; font-family: inherit; font-size: 0.95rem; background: #fff; }
+    textarea { min-height: 100px; resize: vertical; }
+
+    .msg-success { color: var(--success); font-weight: 700; font-size: 0.9rem; margin-top: 8px; }
+    .msg-error { color: var(--danger); font-weight: 700; font-size: 0.9rem; margin-top: 8px; }
+
+    .order-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px; margin-bottom: 18px; box-shadow: var(--shadow); }
+    .order-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; border-bottom: 1px solid var(--border); padding-bottom: 10px; margin-bottom: 12px; }
+    .status-pill { background: var(--surface-soft); color: var(--blue); padding: 4px 12px; border-radius: 999px; font-weight: 800; font-size: 0.85rem; }
+    .order-meta { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; margin-bottom: 12px; font-size: 0.9rem; }
+    .meta-box { background: #f8fafc; padding: 10px 12px; border-radius: 10px; }
+
+    .chat-box { background: #f8fafc; border: 1px solid var(--border); border-radius: 14px; padding: 14px; margin-top: 12px; }
+    .chat-messages { max-height: 220px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; margin-bottom: 10px; }
+    .msg-bubble { padding: 8px 12px; border-radius: 12px; max-width: 82%; font-size: 0.9rem; }
+    .msg-client { background: var(--blue); color: #fff; align-self: flex-start; }
+    .msg-admin { background: #e2e8f0; color: var(--navy); align-self: flex-end; }
+    .msg-time { font-size: 0.72rem; opacity: 0.75; display: block; margin-top: 2px; }
+    .chat-send-row { display: flex; gap: 8px; }
+
+    .bottom-nav {
+      position: fixed; bottom: 0; left: 0; right: 0; background: #ffffff;
+      border-top: 1px solid var(--border); display: grid; grid-template-columns: repeat(3, 1fr);
+      z-index: 100; box-shadow: 0 -6px 20px rgba(15, 31, 61, 0.08);
+    }
+    .nav-item {
+      padding: 10px 6px; border: none; background: transparent; font-family: inherit;
+      font-weight: 700; font-size: 0.92rem; color: var(--muted); cursor: pointer;
+      display: flex; flex-direction: column; align-items: center; gap: 2px;
+    }
+    .nav-item.active { color: var(--blue); background: rgba(29, 99, 237, 0.06); }
+  </style>
+</head>
+<body>
+
+  <div id="splashLoader" aria-live="polite">
+    <div class="splash-logo-wrap" id="splashLogoBox"></div>
+    <div class="splash-brand-title" id="splashBrandTitle">متجر سَطر</div>
+    <div class="splash-sub">جاري التحميل...</div>
+  </div>
+
+  <!-- 1. خانة الإعلانات المتحركة أعلى المتجر -->
+  <div class="ads-banner-bar" id="adsBar">
+    <div class="ads-stage" id="adsStage"></div>
+    <button type="button" class="ad-nav-btn ad-prev" id="prevAdBtn" aria-label="الإعلان السابق">›</button>
+    <button type="button" class="ad-nav-btn ad-next" id="nextAdBtn" aria-label="الإعلان التالي">‹</button>
+    <div class="ad-dots" id="adDots"></div>
+  </div>
+
+  <!-- الصفحة 1: الرئيسية -->
+  <div class="page-view active" id="page-home">
+    <header class="store-header">
+      <div class="container">
+        <div class="topbar">
+          <div class="brand-box">
+            <div class="brand-badge" id="logoBox"></div>
+            <div>
+              <div class="brand-name" id="brandName">متجر سَطر</div>
+              <div class="brand-sub" id="brandSub">تطوير مواقع ومشاريع تخرج</div>
+            </div>
+          </div>
+          <div class="user-chip" id="headerUserStatus">زائر</div>
+        </div>
+
+        <div class="hero">
+          <div class="promo-pill" id="promoText">خصم الافتتاح 15% على جميع الطلبات</div>
+          <h1 id="heroTitle">اطلب موقعك أو مشروع تخرجك بجودة عالية وتنفيذ منظم</h1>
+          <p id="heroSubtitle">واجهات حديثة، أنظمة جامعية ومشاريع تخرج، ولوحات تحكم متكاملة مع متابعة لحظية لطلبك.</p>
+          <div class="price-banner">
+            <span>نطاق الأسعار:</span>
+            <span class="highlight" id="priceRangeText">تبدأ من 200 ريال إلى 3,500 ريال حسب الطلب</span>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main class="container" style="margin-top:28px;">
+      <div class="section-header">
+        <h2>الباقات المتاحة</h2>
+        <p>اختر الباقة المناسبة ليتم تحديدها في نموذج الطلب بالأسفل.</p>
+      </div>
+      <div class="packages-grid" id="packagesGrid">جاري تحميل الباقات...</div>
+
+      <div class="section-header" id="orderFormAnchor">
+        <h2>تأكيد وإرسال طلب جديد</h2>
+        <p>يرجى تعبئة الاسم الكامل والبريد الإلكتروني ورقم الجوال لإتمام الطلب.</p>
+      </div>
+
+      <form class="panel" id="orderForm">
+        <div class="grid-2">
+          <div class="field">
+            <label for="orderFullName">الاسم الكامل *</label>
+            <input id="orderFullName" type="text" required placeholder="مثال: عبدالله محمد العتيبي" />
+          </div>
+          <div class="field">
+            <label for="orderEmail">البريد الإلكتروني *</label>
+            <input id="orderEmail" type="email" required placeholder="name@example.com" />
+          </div>
+          <div class="field">
+            <label for="orderPhone">رقم الجوال *</label>
+            <input id="orderPhone" type="tel" required placeholder="05xxxxxxxx" />
+          </div>
+          <div class="field">
+            <label for="orderPackage">الباقة المطلوبة *</label>
+            <select id="orderPackage" required></select>
+          </div>
+          <div class="field">
+            <label for="orderBudget">الميزانية التقديرية (ريال)</label>
+            <input id="orderBudget" type="text" placeholder="مثال: 900 ريال" />
+          </div>
+          <div class="field">
+            <label for="orderDeadline">المدة المطلوبة للتنفيذ</label>
+            <input id="orderDeadline" type="text" placeholder="مثال: 10 أيام" />
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="orderDetails">تفاصيل الطلب والمزايا المطلوبة *</label>
+          <textarea id="orderDetails" required placeholder="اكتب فكرة المشروع أو المتطلبات بالتفصيل..."></textarea>
+        </div>
+
+        <button type="submit" class="btn btn-primary" id="submitOrderBtn">تأكيد وإرسال الطلب</button>
+        <div id="orderMsg"></div>
+      </form>
+    </main>
+  </div>
+
+  <!-- الصفحة 2: الطلبات -->
+  <div class="page-view" id="page-orders">
+    <main class="container">
+      <div class="section-header">
+        <h2>طلباتي وسجل الطلبات</h2>
+        <p>تابع حالة طلبك الحالي والطلبات السابقة، موعد الوصول/التسليم المتوقع، وتواصل مباشرة عبر المحادثة.</p>
+      </div>
+
+      <div class="panel">
+        <div class="grid-2">
+          <div class="field" style="margin-bottom:0;">
+            <label for="lookupEmailOrPhone">البحث بالبريد الإلكتروني أو رقم الجوال (لإظهار طلباتك)</label>
+            <input id="lookupEmailOrPhone" type="text" placeholder="أدخل بريدك أو رقم جوالك" />
+          </div>
+          <div style="display:flex;align-items:flex-end;">
+            <button type="button" class="btn btn-primary" id="refreshOrdersBtn">عرض الطلبات</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="clientOrdersList">جاري تحميل الطلبات...</div>
+    </main>
+  </div>
+
+  <!-- الصفحة 3: الحساب -->
+  <div class="page-view" id="page-account">
+    <main class="container">
+      <div class="section-header">
+        <h2>حساب العميل</h2>
+        <p>سجّل دخولك ببريدك وكلمة المرور ليتم حفظ حسابك تلقائياً وتعبئة بياناتك في طلباتك القادمة.</p>
+      </div>
+
+      <div class="panel" id="accountLoggedOutBox">
+        <div class="grid-2">
+          <div>
+            <h3 style="margin-bottom:12px;">تسجيل الدخول</h3>
+            <form id="clientLoginForm">
+              <div class="field">
+                <label>البريد الإلكتروني</label>
+                <input type="email" id="loginEmail" required placeholder="name@example.com" />
+              </div>
+              <div class="field">
+                <label>كلمة المرور</label>
+                <input type="password" id="loginPassword" required placeholder="••••••••" />
+              </div>
+              <button type="submit" class="btn btn-primary">تسجيل الدخول</button>
+            </form>
+          </div>
+
+          <div>
+            <h3 style="margin-bottom:12px;">إنشاء حساب جديد</h3>
+            <form id="clientRegisterForm">
+              <div class="field">
+                <label>الاسم الكامل *</label>
+                <input type="text" id="regFullName" required placeholder="الاسم الكامل" />
+              </div>
+              <div class="field">
+                <label>رقم الجوال *</label>
+                <input type="tel" id="regPhone" required placeholder="05xxxxxxxx" />
+              </div>
+              <div class="field">
+                <label>البريد الإلكتروني *</label>
+                <input type="email" id="regEmail" required placeholder="name@example.com" />
+              </div>
+              <div class="field">
+                <label>كلمة المرور *</label>
+                <input type="password" id="regPassword" required minlength="6" placeholder="6 أحرف أو أكثر" />
+              </div>
+              <button type="submit" class="btn btn-secondary" style="width:100%;">إنشاء الحساب وحفظه</button>
+            </form>
+          </div>
+        </div>
+        <div id="accountAuthMsg"></div>
+      </div>
+
+      <div class="panel" id="accountLoggedInBox" style="display:none;">
+        <h3 style="margin-bottom:10px;">بيانات الحساب المحفوظة</h3>
+        <p id="savedProfileInfo" style="margin-bottom:14px;"></p>
+        <button type="button" class="btn btn-danger" id="clientLogoutBtn">تسجيل الخروج</button>
+      </div>
+    </main>
+  </div>
+
+  <!-- آخر قسم: حساباتنا + تواصل معنا + حقوق الطبع والنشر -->
+  <section class="container" id="footer-contact-section" style="margin-top:32px;">
+    <div class="panel">
+      <div class="grid-2" style="gap:24px;align-items:start;">
+        <div>
+          <h3 style="margin-bottom:8px;">حساباتنا</h3>
+          <p style="color:var(--muted);font-size:0.92rem;margin-bottom:12px;">تابع جديدنا وأعمالنا عبر منصاتنا الرسمية:</p>
+          <div style="display:flex;flex-wrap:wrap;gap:10px;">
+            <a
+              href="https://www.tiktok.com/@satr_38?_r=1&_t=ZS-9CJ7jPDoVee"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="btn btn-secondary"
+              style="text-decoration:none;"
+            >
+              TikTok (@satr_38)
+            </a>
+          </div>
+        </div>
+
+        <div>
+          <h3 style="margin-bottom:8px;">تواصل معنا</h3>
+          <p style="color:var(--muted);font-size:0.92rem;margin-bottom:12px;">للاستفسارات المباشرة وطلبات المشاريع عبر الواتساب:</p>
+          <div style="display:flex;flex-wrap:wrap;align-items:center;gap:12px;">
+            <a
+              href="https://wa.me/966500919401"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="btn btn-secondary"
+              style="text-decoration:none;background:#16a34a;color:#ffffff;"
+            >
+              واتساب: +966500919401
+            </a>
+            <span style="font-weight:700;color:var(--navy);direction:ltr;">+966500919401</span>
+          </div>
+        </div>
+      </div>
+
+      <hr style="border:none;border-top:1px solid var(--border);margin:20px 0 14px;" />
+
+      <footer style="text-align:center;color:var(--muted);font-size:0.9rem;">
+        جميع حقوق الطبع والنشر محفوظة © <span id="copyrightYear">2026</span> — <strong>SULAIMAN ALNASIRI</strong> و <strong>متجر سَطر</strong>
+      </footer>
+    </div>
+  </section>
+
+  <!-- شريط التنقل السفلي الثابت (3 صفحات) -->
+  <nav class="bottom-nav" aria-label="التنقل الرئيسي">
+    <button type="button" class="nav-item active" data-page="page-home"><span>الرئيسية</span></button>
+    <button type="button" class="nav-item" data-page="page-orders"><span>الطلبات</span></button>
+    <button type="button" class="nav-item" data-page="page-account"><span>الحساب</span></button>
+  </nav>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getAnalytics } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-analytics.js";
+    import {
+      getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, onAuthStateChanged
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import {
+      getFirestore, doc, getDoc, setDoc, collection, getDocs, addDoc, updateDoc, query, orderBy, serverTimestamp, arrayUnion
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyBYdzLD7rbEYxvJav99-6bc0OLECK3fDa0",
+      authDomain: "satr-399eb.firebaseapp.com",
+      projectId: "satr-399eb",
+      storageBucket: "satr-399eb.firebasestorage.app",
+      messagingSenderId: "440630094516",
+      appId: "1:440630094516:web:993cb12898e14f0663c5e1",
+      measurementId: "G-25P7PCG5KD"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    getAnalytics(app);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    document.getElementById("copyrightYear").textContent = new Date().getFullYear();
+
+    function createDefaultLogoDataUrl(label = "سَطر") {
+      const safeLabel = (label || "سَطر").slice(0, 8);
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+        <defs>
+          <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#0f1f3d"/>
+            <stop offset="100%" stop-color="#1d63ed"/>
+          </linearGradient>
+        </defs>
+        <rect width="512" height="512" rx="116" fill="url(#bg)"/>
+        <circle cx="256" cy="212" r="96" fill="rgba(255,255,255,0.12)" stroke="rgba(255,255,255,0.35)" stroke-width="4"/>
+        <text x="256" y="236" text-anchor="middle" fill="#ffffff" font-family="Cairo, Arial, sans-serif" font-size="88" font-weight="800">${safeLabel}</text>
+        <text x="256" y="378" text-anchor="middle" fill="#dbeafe" font-family="Cairo, Arial, sans-serif" font-size="44" font-weight="700">SATR</text>
+      </svg>`;
+      return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+    }
+
+    function applyBranding(siteName = "متجر سَطر", customLogoUrl = "") {
+      const finalName = siteName.trim() || "متجر سَطر";
+      const finalLogo = (customLogoUrl && customLogoUrl.trim()) ? customLogoUrl.trim() : createDefaultLogoDataUrl("سَطر");
+
+      document.title = finalName;
+      brandName.textContent = finalName;
+      splashBrandTitle.textContent = finalName;
+      appleAppTitle.setAttribute("content", finalName);
+
+      logoBox.innerHTML = `<img src="${finalLogo}" alt="${finalName}" />`;
+      splashLogoBox.innerHTML = `<img src="${finalLogo}" alt="${finalName}" />`;
+      appleTouchIcon.setAttribute("href", finalLogo);
+      faviconLink.setAttribute("href", finalLogo);
+
+      const manifestObj = {
+        name: finalName,
+        short_name: finalName,
+        start_url: "./",
+        display: "standalone",
+        background_color: "#0f1f3d",
+        theme_color: "#0f1f3d",
+        icons: [
+          { src: finalLogo, sizes: "192x192", type: customLogoUrl ? "image/png" : "image/svg+xml" },
+          { src: finalLogo, sizes: "512x512", type: customLogoUrl ? "image/png" : "image/svg+xml" }
+        ]
+      };
+      const manifestBlob = new Blob([JSON.stringify(manifestObj)], { type: "application/manifest+json" });
+      dynamicManifest.setAttribute("href", URL.createObjectURL(manifestBlob));
+    }
+
+    function hideSplash() {
+      splashLoader.classList.add("hidden");
+    }
+
+    applyBranding("متجر سَطر", "");
+
+    let currentUser = null;
+    let currentProfile = null;
+    let adsList = [];
+    let currentAdIndex = 0;
+    let adTimer = null;
+
+    document.querySelectorAll(".nav-item").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".nav-item").forEach(b => b.classList.remove("active"));
+        document.querySelectorAll(".page-view").forEach(v => v.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById(btn.dataset.page).classList.add("active");
+        if (btn.dataset.page === "page-orders") {
+          loadClientOrders();
+        }
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      });
+    });
+
+    function renderAds(list) {
+      const stage = document.getElementById("adsStage");
+      const dots = document.getElementById("adDots");
+      if (!list.length) {
+        list = [{
+          title: "مرحباً بك في متجر سَطر",
+          subtitle: "اطلب موقعك أو مشروع تخرجك الآن وتابع حالة التنفيذ خطوة بخطوة",
+          imageUrl: "https://images.unsplash.com/photo-1555066931-4365d14bab8c?auto=format&fit=crop&w=1400&q=80"
+        }];
+      }
+      adsList = list;
+      currentAdIndex = 0;
+
+      stage.innerHTML = list.map((ad, i) => `
+        <div class="ad-slide ${i === 0 ? "active" : ""}">
+          <img src="${ad.imageUrl}" alt="${ad.title || "إعلان"}" />
+          <div class="ad-caption">
+            <h3>${ad.title || ""}</h3>
+            <p>${ad.subtitle || ""}</p>
+          </div>
+        </div>
+      `).join("");
+
+      dots.innerHTML = list.map((_, i) => `
+        <button type="button" class="ad-dot ${i === 0 ? "active" : ""}" data-idx="${i}" aria-label="إعلان ${i + 1}"></button>
+      `).join("");
+
+      dots.querySelectorAll(".ad-dot").forEach(dot => {
+        dot.addEventListener("click", () => showAd(Number(dot.dataset.idx)));
+      });
+
+      startAdAutoPlay();
+    }
+
+    function showAd(idx) {
+      if (!adsList.length) return;
+      currentAdIndex = (idx + adsList.length) % adsList.length;
+      document.querySelectorAll(".ad-slide").forEach((el, i) => el.classList.toggle("active", i === currentAdIndex));
+      document.querySelectorAll(".ad-dot").forEach((el, i) => el.classList.toggle("active", i === currentAdIndex));
+    }
+
+    function startAdAutoPlay() {
+      clearInterval(adTimer);
+      if (adsList.length > 1) {
+        adTimer = setInterval(() => showAd(currentAdIndex + 1), 4500);
+      }
+    }
+
+    document.getElementById("prevAdBtn").addEventListener("click", () => { showAd(currentAdIndex - 1); startAdAutoPlay(); });
+    document.getElementById("nextAdBtn").addEventListener("click", () => { showAd(currentAdIndex + 1); startAdAutoPlay(); });
+
+    async function loadAds() {
+      try {
+        const snap = await getDocs(query(collection(db, "ads"), orderBy("order", "asc")));
+        renderAds(snap.docs.map(d => d.data()));
+      } catch {
+        renderAds([]);
+      }
+    }
+
+    async function loadStoreData() {
+      try {
+        const sSnap = await getDoc(doc(db, "settings", "general"));
+        if (sSnap.exists()) {
+          const s = sSnap.data();
+          applyBranding(s.brandName || "متجر سَطر", s.logoUrl || "");
+          if (s.brandSub) brandSub.textContent = s.brandSub;
+          if (s.heroTitle) heroTitle.textContent = s.heroTitle;
+          if (s.heroSubtitle) heroSubtitle.textContent = s.heroSubtitle;
+          if (s.promoText) promoText.textContent = s.promoText;
+          if (s.priceRange) priceRangeText.textContent = s.priceRange;
+        }
+      } catch {}
+
+      try {
+        const pSnap = await getDocs(query(collection(db, "packages"), orderBy("order", "asc")));
+        const pkgs = pSnap.docs.map(d => d.data());
+        const grid = document.getElementById("packagesGrid");
+        const sel = document.getElementById("orderPackage");
+        grid.innerHTML = "";
+        sel.innerHTML = "";
+
+        const items = pkgs.length ? pkgs : [
+          { name: "باقة الانطلاقة", tag: "سريع", desc: "صفحات هبوط وواجهات حديثة.", price: "تبدأ من 200 ريال", duration: "3 إلى 5 أيام", features: ["تصميم متجاوب", "تسليم منظم"] },
+          { name: "باقة مشاريع التخرج", tag: "الأكثر طلباً", desc: "أنظمة جامعية متكاملة مع شرح الكود.", price: "حسب المتطلبات", duration: "7 إلى 14 يوماً", features: ["واجهات ولوحة تحكم", "جاهز للمناقشة"] },
+          { name: "باقة الأعمال", tag: "متكامل", desc: "مواقع متعددة الصفحات وأنظمة متقدمة.", price: "تصل إلى 3,500 ريال", duration: "10 إلى 20 يوماً", features: ["إدارة كاملة", "ربط واستضافة"] }
+        ];
+
+        items.forEach((pkg, idx) => {
+          const card = document.createElement("article");
+          card.className = "card" + (idx === 1 ? " active" : "");
+          card.innerHTML = `
+            <div>
+              ${pkg.tag ? `<span class="tag">${pkg.tag}</span>` : ""}
+              <h3>${pkg.name}</h3>
+              <p class="card-desc">${pkg.desc || ""}</p>
+              <div class="pkg-price">${pkg.price || ""}</div>
+              <div class="duration">مدة التنفيذ: ${pkg.duration || "حسب الاتفاق"}</div>
+              <ul class="features">${(pkg.features || []).map(f => `<li>${f}</li>`).join("")}</ul>
+            </div>
+            <button type="button" class="btn btn-primary">اختيار الباقة</button>
+          `;
+          card.querySelector("button").addEventListener("click", () => {
+            sel.value = pkg.name;
+            document.querySelectorAll(".card").forEach(c => c.classList.remove("active"));
+            card.classList.add("active");
+            document.getElementById("orderFormAnchor").scrollIntoView({ behavior: "smooth" });
+          });
+          grid.appendChild(card);
+
+          const opt = document.createElement("option");
+          opt.value = pkg.name;
+          opt.textContent = pkg.name;
+          sel.appendChild(opt);
+        });
+      } catch {}
+    }
+
+    document.getElementById("orderForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const fullName = orderFullName.value.trim();
+      const email = orderEmail.value.trim();
+      const phone = orderPhone.value.trim();
+      const pkg = orderPackage.value;
+      const details = orderDetails.value.trim();
+
+      if (!fullName || !email || !phone || !details) {
+        orderMsg.className = "msg-error";
+        orderMsg.textContent = "يرجى تعبئة الاسم الكامل والبريد الإلكتروني ورقم الجوال وتفاصيل الطلب.";
+        return;
+      }
+
+      const btn = document.getElementById("submitOrderBtn");
+      btn.disabled = true;
+      btn.textContent = "جاري إرسال الطلب...";
+
+      const orderCode = "ORD-" + Math.floor(10000 + Math.random() * 90000);
+      const nowStr = new Date().toLocaleString("ar-SA");
+
+      try {
+        await addDoc(collection(db, "orders"), {
+          orderCode,
+          userId: currentUser ? currentUser.uid : null,
+          fullName,
+          email,
+          phone,
+          packageName: pkg,
+          budget: orderBudget.value.trim() || "حسب الاتفاق",
+          deadline: orderDeadline.value.trim() || "يتم تحديده من الإدارة",
+          expectedArrival: "قيد التقدير من الإدارة",
+          details,
+          status: "طلب جديد",
+          orderedAtText: nowStr,
+          createdAt: serverTimestamp(),
+          messages: [
+            { sender: "system", text: `تم استلام الطلب برقم ${orderCode}. يمكنك متابعة الحالة والمحادثة هنا.`, time: nowStr }
+          ]
+        });
+
+        localStorage.setItem("lastOrderLookup", email);
+        lookupEmailOrPhone.value = email;
+        orderMsg.className = "msg-success";
+        orderMsg.textContent = `تم تأكيد طلبك بنجاح! رقم الطلب: ${orderCode} — يمكنك متابعته والمحادثة من تبويب (الطلبات).`;
+        orderDetails.value = "";
+        btn.disabled = false;
+        btn.textContent = "تأكيد وإرسال الطلب";
+      } catch (err) {
+        orderMsg.className = "msg-error";
+        orderMsg.textContent = "تعذر إرسال الطلب، تحقق من اتصال الإنترنت أو قواعد Firestore.";
+        btn.disabled = false;
+        btn.textContent = "تأكيد وإرسال الطلب";
+      }
+    });
+
+    async function loadClientOrders() {
+      const box = document.getElementById("clientOrdersList");
+      box.innerHTML = "جاري تحميل الطلبات...";
+      const lookupVal = (lookupEmailOrPhone.value || (currentUser && currentUser.email) || localStorage.getItem("lastOrderLookup") || "").trim().toLowerCase();
+
+      try {
+        const snap = await getDocs(query(collection(db, "orders"), orderBy("createdAt", "desc")));
+        const all = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        const mine = lookupVal
+          ? all.filter(o =>
+              (o.email && o.email.toLowerCase() === lookupVal) ||
+              (o.phone && o.phone.trim() === lookupVal) ||
+              (currentUser && o.userId === currentUser.uid)
+            )
+          : [];
+
+        if (!mine.length) {
+          box.innerHTML = `<div class="panel">لا توجد طلبات معروضة حالياً. أدخل بريدك الإلكتروني أو رقم جوالك واضغط (عرض الطلبات).</div>`;
+          return;
+        }
+
+        box.innerHTML = "";
+        mine.forEach(o => {
+          const msgsHtml = (o.messages || []).map(m => `
+            <div class="msg-bubble ${m.sender === "admin" ? "msg-admin" : "msg-client"}">
+              <div>${m.text}</div>
+              <span class="msg-time">${m.sender === "admin" ? "الإدارة" : "أنت"} • ${m.time || ""}</span>
+            </div>
+          `).join("");
+
+          const card = document.createElement("div");
+          card.className = "order-card";
+          card.innerHTML = `
+            <div class="order-top">
+              <div><strong>رقم الطلب: ${o.orderCode}</strong> — ${o.fullName}</div>
+              <span class="status-pill">${o.status || "طلب جديد"}</span>
+            </div>
+            <div class="order-meta">
+              <div class="meta-box"><strong>الباقة المطلوبة:</strong><br/>${o.packageName}</div>
+              <div class="meta-box"><strong>تاريخ الطلب:</strong><br/>${o.orderedAtText || "—"}</div>
+              <div class="meta-box"><strong>المتوقع وصول/تسليم الطلب:</strong><br/>${o.expectedArrival || "يتم تحديده من الإدارة"}</div>
+              <div class="meta-box"><strong>الميزانية:</strong><br/>${o.budget || "—"}</div>
+            </div>
+            <div style="background:#f8fafc;padding:12px;border-radius:12px;font-size:0.92rem;">
+              <strong>تفاصيل ما طلبته:</strong><br/>${o.details}
+            </div>
+            <div class="chat-box">
+              <strong style="display:block;margin-bottom:8px;font-size:0.92rem;">محادثة الطلب</strong>
+              <div class="chat-messages">${msgsHtml}</div>
+              <div class="chat-send-row">
+                <input type="text" class="chat-input" placeholder="اكتب رسالتك هنا..." />
+                <button type="button" class="btn btn-secondary send-chat-btn">إرسال</button>
+              </div>
+            </div>
+          `;
+
+          card.querySelector(".send-chat-btn").addEventListener("click", async () => {
+            const inp = card.querySelector(".chat-input");
+            const txt = inp.value.trim();
+            if (!txt) return;
+            await updateDoc(doc(db, "orders", o.id), {
+              messages: arrayUnion({
+                sender: "client",
+                text: txt,
+                time: new Date().toLocaleString("ar-SA")
+              })
+            });
+            inp.value = "";
+            loadClientOrders();
+          });
+
+          box.appendChild(card);
+        });
+      } catch (e) {
+        box.innerHTML = `<div class="panel">تعذر تحميل الطلبات حالياً.</div>`;
+      }
+    }
+
+    document.getElementById("refreshOrdersBtn").addEventListener("click", loadClientOrders);
+
+    document.getElementById("clientRegisterForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      try {
+        const cred = await createUserWithEmailAndPassword(auth, regEmail.value.trim(), regPassword.value);
+        const profile = {
+          fullName: regFullName.value.trim(),
+          phone: regPhone.value.trim(),
+          email: regEmail.value.trim()
+        };
+        await setDoc(doc(db, "clientProfiles", cred.user.uid), profile);
+        accountAuthMsg.className = "msg-success";
+        accountAuthMsg.textContent = "تم إنشاء الحساب وحفظه تلقائياً.";
+        e.target.reset();
+      } catch (err) {
+        accountAuthMsg.className = "msg-error";
+        accountAuthMsg.textContent = "تعذر إنشاء الحساب: " + err.message;
+      }
+    });
+
+    document.getElementById("clientLoginForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      try {
+        await signInWithEmailAndPassword(auth, loginEmail.value.trim(), loginPassword.value);
+        accountAuthMsg.className = "msg-success";
+        accountAuthMsg.textContent = "تم تسجيل الدخول وحفظ جلستك تلقائياً.";
+      } catch (err) {
+        accountAuthMsg.className = "msg-error";
+        accountAuthMsg.textContent = "البريد الإلكتروني أو كلمة المرور غير صحيحة.";
+      }
+    });
+
+    document.getElementById("clientLogoutBtn").addEventListener("click", () => signOut(auth));
+
+    onAuthStateChanged(auth, async (user) => {
+      currentUser = user;
+      if (user) {
+        headerUserStatus.textContent = user.email;
+        accountLoggedOutBox.style.display = "none";
+        accountLoggedInBox.style.display = "block";
+        orderEmail.value = user.email || "";
+        lookupEmailOrPhone.value = user.email || "";
+
+        const pSnap = await getDoc(doc(db, "clientProfiles", user.uid));
+        if (pSnap.exists()) {
+          currentProfile = pSnap.data();
+          if (currentProfile.fullName) orderFullName.value = currentProfile.fullName;
+          if (currentProfile.phone) orderPhone.value = currentProfile.phone;
+          savedProfileInfo.textContent = `الاسم: ${currentProfile.fullName || ""} | البريد: ${user.email} | الجوال: ${currentProfile.phone || ""}`;
+        } else {
+          savedProfileInfo.textContent = `البريد الإلكتروني: ${user.email}`;
+        }
+      } else {
+        currentProfile = null;
+        headerUserStatus.textContent = "زائر";
+        accountLoggedOutBox.style.display = "block";
+        accountLoggedInBox.style.display = "none";
+        const savedLookup = localStorage.getItem("lastOrderLookup");
+        if (savedLookup) lookupEmailOrPhone.value = savedLookup;
+      }
+    });
+
+    Promise.all([loadAds(), loadStoreData()]).finally(() => {
+      setTimeout(hideSplash, 300);
+    });
+  </script>
+</body>
+</html>
